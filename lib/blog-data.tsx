@@ -21,6 +21,32 @@ const author = {
 
 export const blogPosts: BlogPost[] = [
   {
+    id: 7,
+    slug: "kicord-proyectos-y-comunidades",
+    title: "KiCord, proyectos y comunidades",
+    excerpt: "Por qué KiCord tiene su propia ficha y cómo separo los proyectos, el código público y mi trabajo en comunidades.",
+    content: `
+## KiCord, más allá del repositorio
+
+Fundé KiCord como un proyecto centrado en la personalización de Discord. El cliente es de código cerrado y se presenta desde su web oficial: kicord.es. El repositorio público de la adaptación de DOOM para Equicord/Vencord es un trabajo distinto: no es el código fuente del cliente.
+
+## La web y el cliente son proyectos distintos
+
+PapiGEGamer.com es mi laboratorio web. Su catálogo se actualiza con los repositorios públicos de GitHub, pero eso no cuenta toda la historia: proyectos como KiCord necesitan una ficha propia. Workbench muestra la actividad de esos repositorios públicos sin convertir un último push en un porcentaje de progreso.
+
+## Lo que aportan las comunidades
+
+Además de fundar KiCord y FNLB, he sido moderador en VALORANT y modero en NT. También llevo tareas de administración en FP y lr. Fundar, moderar y administrar son papeles distintos: cada uno cambia la manera de escuchar a la comunidad y decidir qué necesita una herramienta.
+    `,
+    date: "Dec 6, 2026",
+    readTime: "2 min read",
+    category: "community",
+    tags: ["kicord", "github", "discord", "community"],
+    author,
+    featured: true,
+    color: "from-primary/20 to-cyan-500/20",
+  },
+  {
     id: 1,
     slug: "building-papigecode-portfolio",
     title: "Construyendo el portfolio de PapiGECode",
@@ -34,7 +60,8 @@ PapiGECode reúne proyectos, experimentos, comunidades e integraciones en un mis
 
 - Next.js y TypeScript para una base mantenible.
 - Componentes reutilizables para navegación, actividad y proyectos.
-- GitHub como fuente pública de repositorios.
+- GitHub como fuente pública de repositorios, con una copia de respaldo.
+- Exportación estática de Next.js y APIs públicas servidas por Cloudflare Workers.
 - Un lenguaje visual oscuro con acentos turquesa y movimiento contenido.
 
 ## El objetivo
@@ -46,29 +73,27 @@ La web no intenta parecer una plantilla corporativa. Documenta lo que construyo 
     category: "frontend",
     tags: ["nextjs", "react", "typescript", "portfolio"],
     author,
-    featured: true,
+    featured: false,
     color: "from-primary/20 to-emerald-500/20",
   },
   {
     id: 2,
     slug: "duolingo-streak-keeper-automation",
-    title: "Duolingo Streak Keeper: automatización con Playwright",
-    excerpt: "Un proyecto para automatizar comprobaciones de sesión y progreso con Playwright, estado cifrado y flujos reproducibles.",
+    title: "Duolingo Streak Bot: de Playwright a Windows",
+    excerpt: "La edición de escritorio usa detección visual y ajuste DPI; Playwright forma parte del historial del proyecto.",
     content: `
-## Automatizar lo repetitivo
+## Dos etapas distintas
 
-Duolingo Streak Keeper nació para quitar fricción a una rutina concreta: comprobar sesiones, consultar el progreso y ejecutar acciones programadas sin depender de pasos manuales.
+La versión anterior usaba Playwright. La edición que se distribuye ahora es una aplicación de Windows que utiliza detección visual y necesita que la ventana de Duolingo esté visible.
 
-## Qué aprendí
+## Qué se publica
 
-Playwright funciona mejor cuando cada acción tiene una comprobación clara. Los selectores resistentes, los reintentos controlados y los registros hacen que el flujo sea más fácil de mantener.
-
-El estado sensible se protege antes de entrar en cualquier automatización, y GitHub Actions permite repetir el proceso de forma consistente.
+El repositorio incluye el ejecutable, la documentación y scripts de instalación. No incluye el código fuente completo de la aplicación actual. La antigua edición de Playwright sigue disponible en el historial del repositorio.
     `,
     date: "Aug 18, 2026",
     readTime: "7 min read",
     category: "automation",
-    tags: ["playwright", "nodejs", "automation", "github-actions"],
+    tags: ["windows", "playwright", "automation", "dpi"],
     author,
     featured: false,
     color: "from-blue-500/20 to-cyan-500/20",
@@ -81,7 +106,7 @@ El estado sensible se protege antes de entrar en cualquier automatización, y Gi
     content: `
 ## Más control sobre la experiencia
 
-KiCord parte de una idea sencilla: un cliente puede ser más útil cuando sus extensiones se instalan y mantienen con claridad.
+KiCord es un cliente modificado de Discord de código cerrado. Parte de una idea sencilla: un cliente puede ser más útil cuando sus extensiones se instalan y mantienen con claridad.
 
 ## El papel de los plugins
 
@@ -92,7 +117,7 @@ Trabajar en este ecosistema también obliga a pensar en rendimiento, actualizaci
     date: "Jul 30, 2026",
     readTime: "6 min read",
     category: "community",
-    tags: ["discord", "kicord", "plugins", "opensource"],
+    tags: ["discord", "kicord", "plugins"],
     author,
     featured: false,
     color: "from-indigo-500/20 to-purple-500/20",

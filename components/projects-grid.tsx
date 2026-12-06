@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowLeft, ArrowRight, ExternalLink, Github, Star } from "lucide-react"
+import { ArrowLeft, ArrowRight, ExternalLink, Github, Sparkles, Star } from "lucide-react"
 import { descriptionFor, siteFor } from "@/lib/github-catalog"
 import { useLanguage } from "./language-provider"
 import { useRepositoryCatalog } from "./use-repository-catalog"
@@ -14,12 +14,16 @@ export function ProjectsGrid({ standalone = false }: { standalone?: boolean }) {
   const { repositories, source } = useRepositoryCatalog()
   const [filter, setFilter] = useState("all")
   const [page, setPage] = useState(0)
+  const projects = [
+    { key: "featured:kicord", repo: null, archived: false },
+    ...repositories.map(repo => ({ key: `repo:${repo.id}`, repo, archived: repo.archived })),
+  ]
   const filters = [
     { key: "all", label: es ? "Todos" : "All", matches: () => true },
-    { key: "active", label: es ? "Activos" : "Active", matches: (repo: typeof repositories[number]) => !repo.archived },
-    { key: "archived", label: es ? "Archivados" : "Archived", matches: (repo: typeof repositories[number]) => repo.archived },
+    { key: "active", label: es ? "Activos" : "Active", matches: (repo: typeof projects[number]) => !repo.archived },
+    { key: "archived", label: es ? "Archivados" : "Archived", matches: (repo: typeof projects[number]) => repo.archived },
   ]
-  const results = repositories.filter(filters.find(item => item.key === filter)!.matches)
+  const results = projects.filter(filters.find(item => item.key === filter)!.matches)
   const pages = Math.max(1, Math.ceil(results.length / pageSize))
   const current = Math.min(page, pages - 1)
   const visible = results.slice(current * pageSize, (current + 1) * pageSize)
@@ -40,15 +44,29 @@ export function ProjectsGrid({ standalone = false }: { standalone?: boolean }) {
             {filters.map(item => (
               <button type="button" className={button + (filter === item.key ? " border-primary bg-primary/10 text-primary" : "")} key={item.key}
                 aria-pressed={filter === item.key} onClick={() => { setFilter(item.key); setPage(0) }}>
-                {item.label} <span className="tabular-nums opacity-75">{repositories.filter(item.matches).length}</span>
+                {item.label} <span className="tabular-nums opacity-75">{projects.filter(item.matches).length}</span>
               </button>
             ))}
           </div>
         </div>
         <div id="repository-page" key={filter + ":" + current} className="repo-page-enter grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map(repo => {
+          {visible.map(({ key, repo }) => {
+            if (!repo) return (
+              <article key={key} className="flex min-w-0 flex-col rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/10 to-card/40 p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-2 font-mono text-xs text-primary">
+                  <span className="inline-flex items-center gap-2"><Sparkles size={14} aria-hidden="true" />{es ? "Destacado" : "Featured"}</span>
+                  <span>{es ? "Fundador" : "Founder"}</span>
+                </div>
+                <h3 className="mb-2 mt-4 text-lg font-bold tracking-tight">KiCord</h3>
+                <p className="mb-4 text-sm leading-relaxed text-muted-foreground">{es ? "Cliente modificado de Discord de código cerrado, centrado en personalización y plugins." : "A closed-source modified Discord client focused on customization and plugins."}</p>
+                <div className="mb-4 font-mono text-xs text-muted-foreground">Discord · {es ? "Código cerrado" : "Closed source"}</div>
+                <div className="mt-auto border-t border-border/60 pt-1 font-mono text-xs">
+                  <a className="inline-flex min-h-11 items-center gap-2 text-primary hover:underline" href="https://www.kicord.es/es" target="_blank" rel="noreferrer"><ExternalLink size={14} aria-hidden="true" />{es ? "Visitar KiCord" : "Visit KiCord"}</a>
+                </div>
+              </article>
+            )
             const site = siteFor(repo)
-            return <article key={repo.id} className="flex min-w-0 flex-col rounded-2xl border border-border/60 bg-card/40 p-5 transition-colors hover:border-primary/40 sm:p-6">
+            return <article key={key} className="flex min-w-0 flex-col rounded-2xl border border-border/60 bg-card/40 p-5 transition-colors hover:border-primary/40 sm:p-6">
               <div className="flex flex-wrap justify-between gap-2 font-mono text-xs text-muted-foreground">
                 <span>{repo.created_at?.slice(0, 4)}</span>
                 <span className={repo.archived ? "" : "text-primary"}>{repo.archived ? (es ? "Archivado" : "Archived") : (es ? "Activo" : "Active")}</span>

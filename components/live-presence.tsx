@@ -231,15 +231,27 @@ function appleTrackIdentity(activity: LanyardActivity | null) {
 }
 
 function LyricLine({ text }: { text: string }) {
-  const reduceMotion = useReducedMotion()
+  const words = text.split(/(\s+)/)
+  const count = Array.from(text.replace(/\s/g, "")).length
+  const step = Math.min(20, 380 / Math.max(1, count - 1))
+  let index = 0
+
   return (
     <div className="live-lyrics">
-      <motion.p className="live-lyrics__text" key={text}
-        initial={reduceMotion ? false : { opacity: 0, y: 4 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}>
-        {text}
-      </motion.p>
+      <p className="live-lyrics__text" key={text}>
+        <span className="sr-only">{text}</span>
+        <span className="live-lyric-visual" aria-hidden="true">
+          {words.map((word, wordIndex) => /^\s+$/.test(word) ? word : (
+            <span className="live-lyric-word" key={wordIndex}>
+              {Array.from(word).map((character, characterIndex) => (
+                <span className="live-lyric-glyph" key={characterIndex} style={{ animationDelay: `${Math.round(index++ * step)}ms` }}>
+                  {character}
+                </span>
+              ))}
+            </span>
+          ))}
+        </span>
+      </p>
     </div>
   )
 }
