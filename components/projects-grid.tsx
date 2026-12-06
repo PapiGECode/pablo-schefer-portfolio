@@ -1,248 +1,77 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
-import { cn } from "@/lib/utils"
-import { Github, Star, GitFork, ExternalLink, Sparkles } from "lucide-react"
+import { useState } from "react"
+import { ArrowLeft, ArrowRight, ExternalLink, Github, Star } from "lucide-react"
+import { descriptionFor, siteFor } from "@/lib/github-catalog"
 import { useLanguage } from "./language-provider"
-import { GithubApiStatus } from "./github-api-status"
-import { AnimatedText } from "@/components/animated-text"
+import { useRepositoryCatalog } from "./use-repository-catalog"
 
-const projects = [
-  {
-    id: 0,
-    title: "pablo-schefer-portfolio",
-    description:
-      "Portfolio personal multipágina que integra proyectos, comunidades, GitHub y presencia digital en una experiencia web interactiva.",
-    tags: ["TypeScript", "React", "Vite", "Web"],
-    status: "in-progress",
-    year: "2026",
-    stars: 1,
-    forks: 0,
-    url: "https://github.com/PapiGECode/pablo-schefer-portfolio",
-    homepage: "https://pabloschefer.com/",
-    featured: true,
-    highlight: true,
-  },
-  {
-    id: 1,
-    title: "duolingo-streak-keeper",
-    description:
-      "Automatización con Playwright para gestionar sesiones, consultar progreso y ejecutar prácticas programadas con GitHub Actions.",
-    tags: ["TypeScript", "Playwright", "GitHub Actions", "Automation"],
-    status: "in-progress",
-    year: "2026",
-    stars: 0,
-    forks: 0,
-    url: "https://github.com/PapiGECode/duolingo-streak-keeper",
-    featured: true,
-  },
-  {
-    id: 2,
-    title: "KiCord-DOOM-Plugin",
-    description:
-      "Plugin de DOOM para KiCord, construido como extensión de código abierto para el cliente.",
-    tags: ["TypeScript", "Plugin", "KiCord", "DOOM"],
-    status: "shipped",
-    year: "2024",
-    stars: 1,
-    forks: 0,
-    url: "https://github.com/PapiGECode/KiCord-DOOM-Plugin",
-    featured: false,
-  },
-  {
-    id: 3,
-    title: "project-vi-technical-archive",
-    description:
-      "Archivo técnico con catalogación SHA-256, verificación de integridad, metadatos y módulos experimentales.",
-    tags: ["C++20", "Lua", "HLSL", "Tooling"],
-    status: "in-progress",
-    year: "2026",
-    stars: 0,
-    forks: 0,
-    url: "https://github.com/PapiGECode/project-vi-technical-archive",
-    featured: true,
-  },
-  {
-    id: 4,
-    title: "PapiGECode profile",
-    description:
-      "README profesional que documenta mi stack, intereses técnicos, proyectos y forma de construir.",
-    tags: ["GitHub", "Markdown", "Open Source", "Profile"],
-    status: "shipped",
-    year: "2026",
-    stars: 1,
-    forks: 0,
-    url: "https://github.com/PapiGECode/PapiGECode",
-    featured: false,
-  },
-]
+const pageSize = 3
 
-const filters = ["all", "shipped", "in-progress", "archived"]
-
-export function ProjectsGrid() {
-  const [activeFilter, setActiveFilter] = useState("all")
+export function ProjectsGrid({ standalone = false }: { standalone?: boolean }) {
   const { language } = useLanguage()
-  const filterLabels = language === "es"
-    ? { all: "todos", shipped: "publicados", "in-progress": "en progreso", archived: "archivados" }
-    : { all: "all", shipped: "shipped", "in-progress": "in progress", archived: "archived" }
-
-  const filteredProjects = activeFilter === "all" ? projects : projects.filter((p) => p.status === activeFilter)
+  const es = language === "es"
+  const { repositories, source } = useRepositoryCatalog()
+  const [filter, setFilter] = useState("all")
+  const [page, setPage] = useState(0)
+  const filters = [
+    { key: "all", label: es ? "Todos" : "All", matches: () => true },
+    { key: "active", label: es ? "Activos" : "Active", matches: (repo: typeof repositories[number]) => !repo.archived },
+    { key: "archived", label: es ? "Archivados" : "Archived", matches: (repo: typeof repositories[number]) => repo.archived },
+  ]
+  const results = repositories.filter(filters.find(item => item.key === filter)!.matches)
+  const pages = Math.max(1, Math.ceil(results.length / pageSize))
+  const current = Math.min(page, pages - 1)
+  const visible = results.slice(current * pageSize, (current + 1) * pageSize)
+  const Heading = standalone ? "h1" : "h2"
+  const button = "inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 font-mono text-xs hover:border-primary focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
 
   return (
-    <section id="projects" className="px-4 sm:px-6 py-20 sm:py-28">
+    <section id="projects" className="px-4 py-20 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-10 sm:mb-14 flex flex-col gap-6 sm:gap-8 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-3 animate-fade-in-up">
-            <p className="font-mono text-xs uppercase tracking-[0.25em] sm:tracking-[0.35em] text-primary"><AnimatedText text={language === "es" ? "GitHub · trabajo seleccionado" : "GitHub · selected work"} emphasis="label" /></p>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"><AnimatedText text={language === "es" ? "Proyectos de programación" : "Programming projects"} mode="chars" emphasis="title" /></h2>
-            <a
-              href="https://github.com/PapiGECode"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-primary transition-all duration-300 hover:border-primary/60 hover:bg-primary/15 hover:-translate-y-0.5"
-            >
-              <Github className="h-3.5 w-3.5" />
-              <AnimatedText text={language === "es" ? "Miembro del GitHub Developer Program" : "GitHub Developer Program Member"} emphasis="label" />
-            </a>
-            <GithubApiStatus />
+        <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary">GitHub · {es ? "catálogo de proyectos" : "project catalog"}</p>
+        <Heading className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">{es ? "Proyectos de programación" : "Programming projects"}</Heading>
+        <div className="mb-8 mt-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap gap-2 font-mono text-xs">
+            <a className="inline-flex min-h-11 items-center gap-2 text-primary hover:underline" href="https://github.com/PapiGECode" target="_blank" rel="noreferrer"><Github size={16} aria-hidden="true" />{es ? "GitHub Developer Program · Miembro" : "GitHub Developer Program · Member"}</a>
+            <span className="self-center text-muted-foreground" role="status">{source === "github" ? (es ? "Sincronizado con GitHub" : "Synced with GitHub") : source === "loading" ? (es ? "Consultando GitHub…" : "Checking GitHub…") : (es ? "Última copia disponible" : "Latest available snapshot")}</span>
           </div>
-
-          <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:overflow-visible sm:flex-wrap scrollbar-hide animate-fade-in-up stagger-2">
-            {filters.map((filter) => (
-              <button
-                key={filter}
-                onClick={() => setActiveFilter(filter)}
-                className={cn(
-                  "shrink-0 rounded-lg border px-5 py-2.5 font-mono text-xs uppercase tracking-wider transition-all duration-300 active:scale-[0.98]",
-                  activeFilter === filter
-                    ? "border-primary bg-primary/15 text-primary shadow-sm shadow-primary/20"
-                    : "border-border text-muted-foreground hover:border-foreground/50 hover:text-foreground hover:bg-secondary/50",
-                )}
-              >
-                <AnimatedText text={filterLabels[filter as keyof typeof filterLabels]} emphasis="label" />
+          <div className="flex flex-wrap gap-2" role="group" aria-label={es ? "Filtrar proyectos" : "Filter projects"}>
+            {filters.map(item => (
+              <button type="button" className={button + (filter === item.key ? " border-primary bg-primary/10 text-primary" : "")} key={item.key}
+                aria-pressed={filter === item.key} onClick={() => { setFilter(item.key); setPage(0) }}>
+                {item.label} <span className="tabular-nums opacity-75">{repositories.filter(item.matches).length}</span>
               </button>
             ))}
           </div>
         </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project, index) => (
-            <article
-              key={project.id}
-              className={cn(
-                "group relative overflow-hidden rounded-2xl border bg-card/40 p-6 sm:p-7 glass transition-all duration-400 active:scale-[0.99] hover-lift hover:border-primary/40 hover:bg-card/70 animate-fade-in-up",
-                "highlight" in project && project.highlight
-                  ? "sm:col-span-2 lg:col-span-2 border-primary/30 bg-gradient-to-br from-primary/8 via-card/50 to-primary/8"
-                  : "border-border/60",
-                project.featured && !("highlight" in project && project.highlight) && "sm:col-span-2 lg:col-span-1",
-              )}
-              style={{ animationDelay: `${(index % 6) * 100 + 200}ms` }}
-            >
-              {"highlight" in project && project.highlight && (
-                <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border border-primary/40 bg-primary/15 px-3.5 py-1.5 animate-pulse-glow">
-                  <Sparkles className="h-3.5 w-3.5 text-primary" />
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-primary font-medium">
-                    <AnimatedText text={language === "es" ? "Destacado" : "Featured"} emphasis="label" />
-                  </span>
-                </div>
-              )}
-
-              {/* Status indicator */}
-              <div
-                className={cn(
-                  "absolute right-5 top-5 flex items-center gap-2.5",
-                  "highlight" in project && project.highlight && "top-5",
-                )}
-              >
-                <span
-                  className={cn(
-                    "h-2.5 w-2.5 rounded-full transition-shadow duration-300",
-                    project.status === "shipped" && "bg-primary shadow-sm shadow-primary/50",
-                    project.status === "in-progress" && "bg-yellow-500 animate-pulse shadow-sm shadow-yellow-500/50",
-                    project.status === "archived" && "bg-muted-foreground",
-                  )}
-                />
-                <span className="font-mono text-xs text-muted-foreground"><AnimatedText text={filterLabels[project.status as keyof typeof filterLabels]} emphasis="label" /></span>
+        <div id="repository-page" key={filter + ":" + current} className="repo-page-enter grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map(repo => {
+            const site = siteFor(repo)
+            return <article key={repo.id} className="flex min-w-0 flex-col rounded-2xl border border-border/60 bg-card/40 p-5 transition-colors hover:border-primary/40 sm:p-6">
+              <div className="flex flex-wrap justify-between gap-2 font-mono text-xs text-muted-foreground">
+                <span>{repo.created_at?.slice(0, 4)}</span>
+                <span className={repo.archived ? "" : "text-primary"}>{repo.archived ? (es ? "Archivado" : "Archived") : (es ? "Activo" : "Active")}</span>
               </div>
-
-              <div
-                className={cn(
-                  "mb-5 font-mono text-xs text-muted-foreground",
-                  "highlight" in project && project.highlight && "mt-10",
-                )}
-              >
-                {project.year}
+              <h3 className="mb-2 mt-4 break-words text-lg font-bold tracking-tight">{repo.name}</h3>
+              <p className="mb-4 line-clamp-3 break-words text-sm leading-relaxed text-muted-foreground">{descriptionFor(repo, language)}</p>
+              <div className="mb-4 flex flex-wrap gap-2 font-mono text-xs">
+                {[...new Set([repo.language, ...repo.topics].filter(Boolean))].slice(0, 4).map(tag => <span className="max-w-full break-all rounded border border-border bg-secondary/60 px-2 py-1" key={tag}>{tag}</span>)}
               </div>
-
-              <h3
-                className={cn(
-                  "mb-3 font-bold tracking-tight transition-all duration-300 group-hover:text-gradient",
-                  "highlight" in project && project.highlight ? "text-xl sm:text-2xl" : "text-lg sm:text-xl",
-                )}
-              >
-                <AnimatedText text={project.title} mode="chars" emphasis="title" />
-              </h3>
-
-              <p
-                className={cn(
-                  "mb-5 text-sm leading-relaxed text-muted-foreground",
-                  "highlight" in project && project.highlight ? "line-clamp-3" : "line-clamp-2",
-                )}
-              >
-                <AnimatedText text={project.description} />
-              </p>
-
-              <div className="mb-5 flex items-center gap-5 font-mono text-xs text-muted-foreground">
-                <span className="flex items-center gap-1.5 transition-colors group-hover:text-yellow-500">
-                  <Star className="h-3.5 w-3.5" />
-                  {project.stars}
-                </span>
-                <span className="flex items-center gap-1.5 transition-colors group-hover:text-foreground">
-                  <GitFork className="h-3.5 w-3.5" />
-                  {project.forks}
-                </span>
+              <div className="mt-auto flex flex-wrap items-center gap-4 border-t border-border/60 pt-1 font-mono text-xs">
+                <a className="inline-flex min-h-11 items-center gap-1.5 hover:text-primary" href={repo.html_url} target="_blank" rel="noreferrer"><Github size={15} aria-hidden="true" />{es ? "Código" : "Source"}</a>
+                {site && <a className="inline-flex min-h-11 items-center gap-1.5 text-primary hover:underline" href={site} target="_blank" rel="noreferrer"><ExternalLink size={14} aria-hidden="true" />{es ? "Visitar" : "Visit"}</a>}
+                <span className="ml-auto inline-flex items-center gap-1.5 text-muted-foreground" aria-label={repo.stargazers_count + (es ? " estrellas" : " stars")}><Star size={14} aria-hidden="true" />{repo.stargazers_count}</span>
               </div>
-
-              <div className="mb-5 flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-md border border-border/80 bg-secondary/60 px-2.5 py-1 font-mono text-xs text-secondary-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
-                  >
-                    <AnimatedText text={tag} emphasis="label" />
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-4">
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-primary transition-all duration-300 group/link"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Github className="h-4 w-4 transition-transform group-hover/link:scale-110" />
-                  <span className="underline-animate"><AnimatedText text={language === "es" ? "código" : "source"} emphasis="label" /></span>
-                </a>
-                {project.homepage && (
-                  <a
-                    href={project.homepage}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 font-mono text-xs text-primary hover:text-foreground transition-all duration-300 group/link"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <ExternalLink className="h-4 w-4 transition-transform group-hover/link:scale-110 group-hover/link:rotate-12" />
-                    <span className="underline-animate"><AnimatedText text={language === "es" ? "demo" : "live"} emphasis="label" /></span>
-                  </a>
-                )}
-              </div>
-
-              <div className="absolute bottom-0 left-0 h-1 w-0 bg-gradient-to-r from-primary via-primary/80 to-transparent transition-all duration-500 group-hover:w-full" />
             </article>
-          ))}
+          })}
         </div>
+        {!results.length && <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">{es ? "No hay proyectos en este filtro." : "No projects match this filter."}</p>}
+        {pages > 1 && <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" className={button} aria-controls="repository-page" disabled={current === 0} onClick={() => setPage(current - 1)}><ArrowLeft size={16} aria-hidden="true" />{es ? "Anterior" : "Previous"}</button>
+          <p aria-live="polite" className="font-mono text-xs text-muted-foreground">{es ? "Página" : "Page"} {current + 1} / {pages}</p>
+          <button type="button" className={button} aria-controls="repository-page" disabled={current === pages - 1} onClick={() => setPage(current + 1)}>{es ? "Siguiente" : "Next"}<ArrowRight size={16} aria-hidden="true" /></button>
+        </div>}
       </div>
     </section>
   )

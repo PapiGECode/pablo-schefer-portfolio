@@ -32,8 +32,8 @@ export function Header() {
   const pathname = usePathname()
   const { language } = useLanguage()
   const labels = language === "es"
-    ? { home: "Inicio", projects: "Proyectos", workbench: "Workbench", blog: "Blog", status: "estado: construyendo" }
-    : { home: "Home", projects: "Projects", workbench: "Workbench", blog: "Blog", status: "status: building" }
+    ? { home: "Inicio", projects: "Proyectos", workbench: "Workbench", blog: "Blog", status: "estado: working" }
+    : { home: "Home", projects: "Projects", workbench: "Workbench", blog: "Blog", status: "status: working" }
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/"

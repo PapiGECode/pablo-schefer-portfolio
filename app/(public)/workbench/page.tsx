@@ -1,5 +1,5 @@
 import { socialMetadata } from "@/lib/social-metadata"
-import { WorkbenchPageContent } from "@/components/public/workbench/workbench-page-content";
+import { Workbench } from "@/components/workbench";
 
 export const metadata = {
   title: "Workbench",
@@ -10,7 +10,7 @@ export const metadata = {
 export default function WorkbenchPage() {
   return (
     <div className="pt-24">
-      <WorkbenchPageContent />
+      <Workbench standalone />
     </div>
   );
 }
