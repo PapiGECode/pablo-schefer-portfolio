@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import assert from "node:assert/strict"
 import sharp from "sharp"
 
-const routes = ["index", "projects", "workbench", "introduction", "blog", "notes", "blog/building-papigecode-portfolio"]
+const routes = ["index", "compartir", "projects", "workbench", "introduction", "blog", "notes", "blog/building-papigecode-portfolio"]
 for (const route of routes) {
   const page = await readFile(new URL("../out/" + route + ".html", import.meta.url), "utf8")
   const head = page.split("</head>")[0]
@@ -11,6 +11,7 @@ for (const route of routes) {
     assert.equal(matches.length, 1, route + ": " + name)
     return matches[0][2]
   }
+  if (route === "compartir") assert.equal(tag("og:url"), "https://papigegamer.com/compartir")
   assert.ok(tag("og:title"))
   assert.ok(tag("og:description"))
   assert.equal(tag("og:locale"), "es_ES")
