@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { LanguageProvider } from "@/components/language-provider"
 import { socialAccent, socialMetadata, socialOrigin } from "@/lib/social-metadata"
+import { ConnectPanel } from "@/components/connect-panel"
 import "./globals.css"
 
 // Configure fonts with proper options
@@ -68,7 +69,7 @@ export default function RootLayout({
     <html lang="es" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable} ${spaceGrotesk.variable}`}>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={true} storageKey="theme-mode">
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>{children}<ConnectPanel /></LanguageProvider>
         </ThemeProvider>
         <Analytics />
       </body>

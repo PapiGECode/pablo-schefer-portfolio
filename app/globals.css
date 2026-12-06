@@ -3,45 +3,45 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Refined color palette with softer, more sophisticated tones */
+/* Warm ivory light palette; dark mode overrides these tokens below. */
 :root {
-  --background: oklch(0.985 0.002 260);
-  --foreground: oklch(0.12 0.015 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.12 0.015 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.12 0.015 260);
-  --primary: oklch(0.72 0.15 195);
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.96 0.008 260);
-  --secondary-foreground: oklch(0.22 0.015 260);
-  --muted: oklch(0.96 0.008 260);
-  --muted-foreground: oklch(0.48 0.01 260);
-  --accent: oklch(0.72 0.15 195);
-  --accent-foreground: oklch(0.98 0 0);
+  --background: #ede6d9;
+  --foreground: #292722;
+  --card: #f7f1e6;
+  --card-foreground: #292722;
+  --popover: #faf4e9;
+  --popover-foreground: #292722;
+  --primary: #005d65;
+  --primary-foreground: #f7f1e6;
+  --secondary: #e6dccb;
+  --secondary-foreground: #39352c;
+  --muted: #e9e0d1;
+  --muted-foreground: #5c5145;
+  --accent: #005d65;
+  --accent-foreground: #f7f1e6;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.92 0.008 260);
-  --input: oklch(0.92 0.008 260);
-  --ring: oklch(0.72 0.15 195);
+  --border: #cbbca7;
+  --input: #8f7c66;
+  --ring: #005d65;
   --chart-1: oklch(0.72 0.15 195);
   --chart-2: oklch(0.5 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.728 0.189 84.429);
   --chart-5: oklch(0.669 0.188 70.08);
   --radius: 0.625rem;
-  --sidebar: oklch(0.98 0.008 260);
-  --sidebar-foreground: oklch(0.12 0.015 260);
-  --sidebar-primary: oklch(0.72 0.15 195);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  --sidebar-accent: oklch(0.94 0.008 260);
-  --sidebar-accent-foreground: oklch(0.12 0.015 260);
-  --sidebar-border: oklch(0.92 0.008 260);
-  --sidebar-ring: oklch(0.72 0.15 195);
+  --sidebar: #f1e9db;
+  --sidebar-foreground: #292722;
+  --sidebar-primary: #005d65;
+  --sidebar-primary-foreground: #f7f1e6;
+  --sidebar-accent: #e6dccb;
+  --sidebar-accent-foreground: #292722;
+  --sidebar-border: #cbbca7;
+  --sidebar-ring: #005d65;
 
   /* Custom animation tokens */
-  --glow-color: oklch(0.72 0.15 195 / 0.15);
-  --glow-color-strong: oklch(0.72 0.15 195 / 0.25);
+  --glow-color: color-mix(in srgb, #005d65 10%, transparent);
+  --glow-color-strong: color-mix(in srgb, #005d65 18%, transparent);
 }
 
 .dark {
@@ -1200,10 +1200,14 @@
   white-space: normal !important;
   line-height: 1.35;
 }
-.live-lyrics__text span {
-  display: inline-block;
-  min-width: 0.08em;
-  will-change: transform, filter, opacity;
+.live-lyric-word { display: inline-block; }
+.live-lyric-glyph { display: inline-block; }
+@keyframes live-lyric-reveal {
+  from { opacity: .14; transform: translateY(5px); filter: blur(2px); }
+  to { opacity: 1; transform: translateY(0); filter: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-lyric-glyph { animation: live-lyric-reveal 190ms ease-out both; }
 }
 .live-copy > small {
   margin-top: 0.3rem;
@@ -1430,3 +1434,71 @@
   .repo-page-enter { animation: repo-page-enter 240ms ease-out both; }
 }
 .live-card > header .live-crunchyroll-icon { color: #f47521; flex: 0 0 1rem; }
+
+/* Daylight: solid readable surfaces and low-saturation, service-specific accents. */
+:root:not(.dark) .scanlines::before { background: none; }
+:root:not(.dark) .glass { background: color-mix(in srgb, var(--card) 86%, var(--secondary)); }
+:root:not(.dark) .glass-strong { background: color-mix(in srgb, var(--card) 94%, var(--secondary)); }
+:root:not(.dark) .live-card {
+  background: linear-gradient(150deg, var(--card) 50%, color-mix(in srgb, var(--live-accent) 7%, var(--card)));
+  border-color: var(--border);
+}
+:root:not(.dark) .live-card:hover { border-color: color-mix(in srgb, var(--live-accent) 42%, var(--border)); }
+:root:not(.dark) .live-card--spotify { --live-accent: #1d6845; }
+:root:not(.dark) .live-card--apple { --live-accent: #9e3457; }
+:root:not(.dark) .live-card--anime { --live-accent: #96451c; }
+:root:not(.dark) .live-card > header .live-crunchyroll-icon { color: var(--live-accent); }
+:root:not(.dark) #repository-page > article.bg-card\/40,
+:root:not(.dark) #workbench .bg-card\/40 { background-color: var(--card); }
+
+/* Floating contact launcher and native modal. */
+.connect-launcher {
+  position: fixed; z-index: 80; inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom)); display: inline-flex; align-items: center;
+  gap: .55rem; min-height: 48px; padding: 0 .95rem; border-radius: .8rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: var(--card); color: var(--primary); font: 600 .8rem var(--font-mono), monospace;
+  box-shadow: 0 8px 26px rgb(0 0 0 / .15);
+}
+.connect-launcher:hover { background: color-mix(in srgb, var(--primary) 8%, var(--card)); }
+.connect-panel {
+  position: fixed; inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
+  margin: 0; padding: 0; width: min(390px, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 2rem);
+  border: 1px solid var(--border); border-radius: 1rem; background: var(--card); color: var(--foreground);
+  box-shadow: 0 16px 70px rgb(0 0 0 / .3);
+}
+.connect-panel::backdrop { background: rgb(0 0 0 / .38); }
+html:has(.connect-panel[open]) { overflow: hidden; }
+.connect-panel-header {
+  padding: .5rem .65rem .5rem 1rem; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border); background: var(--secondary); color: var(--primary);
+  font: .78rem var(--font-mono), monospace;
+}
+.connect-panel-header span { display: flex; gap: .5rem; align-items: center; }
+.connect-panel-header button, .connect-discord button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--primary); border-radius: .6rem; }
+.connect-panel-header button:hover, .connect-discord button:hover { background: var(--secondary); }
+.connect-panel-content { padding: 1rem; }
+.connect-panel-content h2 { font-size: 1.2rem; font-weight: 650; }
+.connect-panel-content p { font-size: .82rem; color: var(--muted-foreground); }
+.connect-actions { display: grid; gap: .45rem; margin-top: 1rem; }
+.connect-actions a, .connect-discord {
+  border: 1px solid var(--border); padding: .6rem .7rem; border-radius: .65rem;
+  display: grid; align-items: center; gap: .2rem .65rem;
+  grid-template-columns: auto minmax(0, 1fr) auto; font-size: .88rem;
+}
+.connect-actions a { min-height: 52px; }
+.connect-actions a:hover { background: var(--secondary); }
+.connect-actions svg { color: var(--primary); }
+.connect-actions small { display: block; color: var(--muted-foreground); font-size: .73rem; overflow-wrap: anywhere; }
+.connect-discord { grid-template-columns: minmax(0, 1fr) auto; padding-block: .35rem; }
+.connect-discord input { min-width: 0; color: var(--muted-foreground); font: .76rem var(--font-mono), monospace; }
+.connect-discord button { grid-column: 2; grid-row: 1 / span 2; }
+.connect-panel .connect-feedback { margin-top: .35rem; min-height: 1.2rem; }
+.connect-launcher:focus-visible, .connect-panel :is(a, button, input):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .connect-panel { inset: auto 0 0; width: 100%; padding-bottom: env(safe-area-inset-bottom); border-radius: 1rem 1rem 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .connect-panel[open] { animation: connect-enter 160ms ease-out; }
+  @keyframes connect-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+}
