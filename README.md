@@ -85,3 +85,12 @@ If anything in this README should be adjusted (more examples, extra badges, or i
 ## Cloudflare
 
 `npm ci && npm run build && npx wrangler deploy` exports all pages and deploys the two public API routes as a Worker. The original handlers are retained under `cloudflare/*.original`; their Cloudflare versions preserve validation and response shapes. Domains and routes are in `wrangler.jsonc`.
+
+### Vistas previas al compartir
+
+Las tarjetas PNG versionadas de public/social se comparten por Open Graph y X.
+Regenera con node scripts/render-social-cards.mjs; tras npm run build, comprueba
+el HTML estático y los binarios con node scripts/check-social-cards.mjs.
+Si cambias una tarjeta ya publicada, usa una versión nueva de su nombre y
+actualiza lib/social-metadata.ts. Las plataformas pueden cachear la vista previa
+del enlace y decidir por su cuenta el recorte, tamaño y color del marco.

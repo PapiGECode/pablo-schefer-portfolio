@@ -1,9 +1,10 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { LanguageProvider } from "@/components/language-provider"
+import { socialAccent, socialMetadata, socialOrigin } from "@/lib/social-metadata"
 import "./globals.css"
 
 // Configure fonts with proper options
@@ -23,42 +24,23 @@ const spaceGrotesk = Space_Grotesk({
   display: 'swap',
 })
 
+const description = "El laboratorio digital de Pablo Schefer: software, proyectos y experimentos en código."
+
+export const viewport: Viewport = { themeColor: socialAccent }
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://papigegamer.com'),
+  ...socialMetadata({ path: "/", title: "PapiGECode — Laboratorio digital", description, card: "home" }),
+  metadataBase: socialOrigin,
   title: {
     default: "PapiGECode",
     template: "%s | PapiGECode",
   },
-  description:
-    "El laboratorio digital de Pablo Schefer Orduña: comunidades, moderación, vibecoding y proyectos digitales.",
+  description,
   keywords: ["Software Engineering", "Web Development", "Next.js", "React", "TypeScript", "AI", "Machine Learning", "Systems Programming", "Code Experiments"],
   authors: [{ name: "Pablo Schefer Orduña", url: "https://github.com/PapiGECode" }],
   creator: "Pablo Schefer Orduña",
   publisher: "Pablo Schefer Orduña",
   generator: "v0.app",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "/",
-    title: "PapiGECode",
-    description: "El laboratorio digital de Pablo Schefer Orduña: comunidades, moderación, vibecoding y proyectos digitales.",
-    siteName: "PapiGECode",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "PapiGECode",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "PapiGECode",
-    description: "A digital workshop where code meets curiosity. Experiments, prototypes, and open-source artifacts.",
-    creator: "@PapiGECode",
-    images: ["/og-image.png"],
-  },
   robots: {
     index: true,
     follow: true,

@@ -1,37 +1,13 @@
+import { socialMetadata } from "@/lib/social-metadata"
 import { BlogHero } from "@/components/public/blog/blog-hero";
 import { BlogList } from "@/components/public/blog/blog-list";
 import { BlogSidebar } from "@/components/public/blog/blog-sidebar";
-import type { Metadata } from "next";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://papigegamer.com';
-
-export const metadata: Metadata = {
+export const metadata = {
   title: "Blog",
-  description: "Proyectos, decisiones técnicas y aprendizajes de Pablo Schefer Orduña sobre frontend, automatización, comunidades e integraciones.",
-  openGraph: {
-    title: "Blog — PapiGECode",
-    description: "Proyectos, decisiones técnicas y aprendizajes del laboratorio digital de PapiGECode.",
-    url: `${baseUrl}/blog`,
-    type: "website",
-    images: [
-      {
-        url: `${baseUrl}/og-image-blog.png`,
-        width: 1200,
-        height: 630,
-        alt: "PapiGECode Blog",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Blog — PapiGECode",
-    description: "Proyectos, decisiones técnicas y aprendizajes del laboratorio digital de PapiGECode.",
-    images: [`${baseUrl}/og-image-blog.png`],
-  },
-  alternates: {
-    canonical: `${baseUrl}/blog`,
-  },
-};
+  description: "Notas sobre proyectos, comunidades y decisiones técnicas.",
+  ...socialMetadata({ path: "/blog", title: "Bitácora de PapiGECode", description: "Notas sobre proyectos, comunidades y decisiones técnicas.", card: "blog" }),
+}
 
 export default function BlogPage() {
   return (
