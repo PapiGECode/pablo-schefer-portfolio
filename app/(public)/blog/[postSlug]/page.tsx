@@ -1,3 +1,4 @@
+import { socialMetadata } from "@/lib/social-metadata";
 import { notFound } from "next/navigation";
 import { blogPosts, getPostBySlug } from "@/lib/blog-data";
 import { BlogPostContent } from "@/components/public/blog/blog-post-content";
@@ -25,41 +26,19 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     };
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://papigegamer.com';
-  const postUrl = `${baseUrl}/blog/${post.slug}`;
-  const ogImageUrl = `${baseUrl}/og-images/${post.slug}.png`;
-
+  const social = socialMetadata({ path: `/blog/${post.slug}`, title: post.title, description: post.excerpt, card: "blog" });
   return {
+    ...social,
     title: post.title,
     description: post.excerpt,
     authors: [{ name: post.author.name }],
     keywords: post.tags,
     openGraph: {
+      ...social.openGraph,
       type: "article",
-      url: postUrl,
-      title: post.title,
-      description: post.excerpt,
       publishedTime: new Date(post.date).toISOString(),
       authors: [post.author.name],
       tags: post.tags,
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: post.title,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.excerpt,
-      images: [ogImageUrl],
-      creator: "@PapiGECode",
-    },
-    alternates: {
-      canonical: postUrl,
     },
   };
 }
