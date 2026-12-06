@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Github, Instagram, MailOpen, ExternalLink, Heart, Check, Copy } from "lucide-react"
 import { XLogo } from "./x-logo"
 import { DiscordLogo } from "./discord-logo"
@@ -11,10 +11,18 @@ const socialLinks = [
   { label: "x.com", href: "https://x.com/PapiGEGamer", handle: "@PapiGEGamer", icon: XLogo },
   { label: "Instagram", href: "https://www.instagram.com/papigegamer/", handle: "@papigegamer", icon: Instagram },
   { label: "Discord", href: "#discord", handle: "papigegamerantiguo", icon: DiscordLogo },
-  { label: "Email", href: "mailto:pablopme41@gmail.com", handle: "pablopme41@gmail.com", icon: MailOpen },
+  { label: "Email", href: "mailto:pablopme50@gmail.com", handle: "pablopme50@gmail.com", icon: MailOpen },
 ]
 
 export function Footer() {
+  const [year, setYear] = useState<number | null>(null)
+  useEffect(() => {
+    const refresh = () => setYear(new Date().getFullYear())
+    refresh()
+    const timer = window.setInterval(refresh, 60_000)
+    window.addEventListener("pageshow", refresh)
+    return () => { window.clearInterval(timer); window.removeEventListener("pageshow", refresh) }
+  }, [])
   const [discordCopied, setDiscordCopied] = useState(false)
   const { language } = useLanguage()
 
@@ -60,7 +68,7 @@ export function Footer() {
 
             <div className="pt-2">
               <a
-                href="mailto:pablopme41@gmail.com"
+                href="mailto:pablopme50@gmail.com"
                 className="group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-xl border border-primary bg-primary/10 px-8 py-4 sm:py-4 font-mono text-sm text-primary transition-all duration-500 hover:text-primary-foreground active:scale-[0.98] w-full sm:w-auto"
               >
                 <span className="relative z-10">{language === "es" ? "enviar una señal" : "send a signal"}</span>
@@ -156,7 +164,7 @@ export function Footer() {
           </div>
 
           <p className="font-mono text-xs text-muted-foreground text-center sm:text-right">
-            © {new Date().getFullYear()} PapiGECode — <span className="font-bold">ˡᵃˢᵗPapiGEGamer🐾ྀི</span>
+            © {year ?? ""} PapiGECode — <span className="font-bold">ˡᵃˢᵗPapiGEGamer🐾ྀི</span>
           </p>
         </div>
       </div>

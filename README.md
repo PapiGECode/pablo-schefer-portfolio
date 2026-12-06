@@ -94,3 +94,14 @@ el HTML estático y los binarios con node scripts/check-social-cards.mjs.
 Si cambias una tarjeta ya publicada, usa una versión nueva de su nombre y
 actualiza lib/social-metadata.ts. Las plataformas pueden cachear la vista previa
 del enlace y decidir por su cuenta el recorte, tamaño y color del marco.
+
+### Catálogo público de GitHub
+
+Inicio, Proyectos y Workbench comparten el catálogo de repositorios públicos de
+PapiGECode. El Worker cachea respuestas correctas durante 15 minutos. Si falla,
+la web consulta la API pública desde el navegador y, si tampoco responde, muestra
+la copia de respaldo con su estado indicado. Opcionalmente configura GITHUB_TOKEN
+como secreto del Worker para evitar el límite anónimo compartido; no lo añadas
+al código ni al frontend. No se muestran repositorios privados, el README de
+perfil ni los repositorios de pruebas de actividad/logros. Workbench muestra la
+fecha del último push, no un porcentaje de progreso.

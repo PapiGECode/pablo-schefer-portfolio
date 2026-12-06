@@ -1,5 +1,7 @@
 "use client"
 
+import { SiCrunchyroll } from "react-icons/si"
+
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { motion, useReducedMotion } from "motion/react"
 import {
@@ -228,27 +230,15 @@ function appleTrackIdentity(activity: LanyardActivity | null) {
   ].join("|")
 }
 
-function BlurLyrics({ text }: { text: string }) {
+function LyricLine({ text }: { text: string }) {
   const reduceMotion = useReducedMotion()
-  const characters = useMemo(() => Array.from(text), [text])
-
   return (
-    <div className="live-lyrics" aria-label={text}>
-      <motion.p className="live-lyrics__text" key={text}>
-        {characters.map((character, index) => (
-          <motion.span
-            key={`${text}-${index}`}
-            initial={reduceMotion ? false : { filter: "blur(10px)", opacity: 0, y: 50 }}
-            animate={reduceMotion ? { filter: "blur(0px)", opacity: 1, y: 0 } : {
-              filter: ["blur(10px)", "blur(5px)", "blur(0px)"],
-              opacity: [0, 0.5, 1],
-              y: [50, -5, 0],
-            }}
-            transition={{ duration: 0.54, times: [0, 0.5, 1], delay: index * 0.032, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {character === " " ? "\u00a0" : character}
-          </motion.span>
-        ))}
+    <div className="live-lyrics">
+      <motion.p className="live-lyrics__text" key={text}
+        initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}>
+        {text}
       </motion.p>
     </div>
   )
@@ -368,7 +358,7 @@ function AppleMusicCard({ activity, labels }: { activity: LanyardActivity | null
             <LiveActivityTitle text={visibleActivity.details || visibleActivity.assets?.large_text || "Apple Music"} />
             <p><LiveAnimatedText text={visibleActivity.state || visibleActivity.assets?.small_text || labels.publicActivity} /></p>
             {lyrics ? (
-              <BlurLyrics text={lyrics} />
+              <LyricLine text={lyrics} />
             ) : null}
             <ProgressBar timestamps={visibleActivity.timestamps} />
             <a href={search} target="_blank" rel="noreferrer">
@@ -437,9 +427,8 @@ function AnimeCard({ activity, labels }: { activity: LanyardActivity | null; lab
     <article className={`live-card live-card--anime${activity ? " is-active" : ""}`}>
       <header>
         <span className="live-anime-brand">
-          <Tv aria-hidden="true" />
+          <SiCrunchyroll className="live-crunchyroll-icon" aria-hidden="true" />
           <span><LiveAnimatedText text="PapiGECode × Crunchyroll" /></span>
-          <img src="https://cdn.simpleicons.org/crunchyroll/F47521" alt="Crunchyroll" />
         </span>
         <span className="live-card__signal"><i /><LiveAnimatedText text={activity ? labels.live : labels.waiting} /></span>
       </header>
@@ -578,7 +567,7 @@ export function LivePresence() {
           </div>
           <div className="live-connection" data-status={status}>
             <span className="live-connection__signal"><i /><i /></span>
-            <span><strong><LiveAnimatedText text={connectionLabel} /></strong><small><LiveAnimatedText text={presence?.discord_user?.display_name || presence?.discord_user?.global_name || "PapiGEGamer"} /></small></span>
+            <span><strong><LiveAnimatedText text={connectionLabel} /></strong><small>ˡᵃˢᵗPapiGEGamer🐾ྀི</small></span>
             <Wifi aria-hidden="true" />
           </div>
         </div>

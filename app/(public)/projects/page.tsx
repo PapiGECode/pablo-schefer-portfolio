@@ -1,5 +1,5 @@
 import { socialMetadata } from "@/lib/social-metadata"
-import { ProjectsPageContent } from "@/components/public/projects/projects-page-content";
+import { ProjectsGrid } from "@/components/projects-grid";
 
 export const metadata = {
   title: "Projects",
@@ -10,7 +10,7 @@ export const metadata = {
 export default function ProjectsPage() {
   return (
     <div className="pt-24">
-      <ProjectsPageContent />
+      <ProjectsGrid standalone />
     </div>
   );
 }
